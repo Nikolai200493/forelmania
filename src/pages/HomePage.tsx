@@ -77,7 +77,7 @@ function StarIcon({ filled }: { filled: boolean }) {
 
 export default function HomePage() {
   return (
-    <main>
+    <>
       {/* Hero Banner */}
       <AnimatedMarqueeHero
         title={
@@ -187,6 +187,6 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
-    </main>
+    </>
   );
 }

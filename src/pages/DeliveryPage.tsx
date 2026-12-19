@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
+import { siteConfig } from '../data/config';
 
 const deliveryZones = [
   {
@@ -25,7 +26,7 @@ const deliveryZones = [
     name: 'Самовывоз',
     price: 'Бесплатно',
     time: 'Через 1 час после заказа',
-    description: 'Пункт самовывоза: г. Москва, ул. Рыбная, д. 12. Работает с 9:00 до 21:00.',
+    description: `Пункт самовывоза находится по адресу ${siteConfig.address}. Часы работы — ${siteConfig.workingHours}.`,
   },
 ];
 
@@ -36,7 +37,7 @@ const faqItems = [
   },
   {
     question: 'Можно ли выбрать время доставки?',
-    answer: 'Да, при оформлении заказа вы можете выбрать удобный двухчасовой интервал доставки с 9:00 до 21:00.',
+    answer: 'Да, при оформлении заказа вы можете выбрать удобный трёхчасовой интервал доставки с 9:00 до 21:00 по Москве.',
   },
   {
     question: 'Какие способы оплаты доступны?',

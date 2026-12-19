@@ -51,9 +51,9 @@ function Header() {
     <>
       {/* ===== TOP BAR ===== */}
       <div className="bg-primary text-white text-[0.8125rem] py-1.5">
-        <div className="w-full max-w-[1280px] mx-auto px-6 flex items-center justify-between max-md:flex-col max-md:gap-0.5">
+        <div className="w-full max-w-[1280px] mx-auto px-6 flex items-center justify-between max-md:flex-col max-md:gap-0.5 text-center">
           <span className="opacity-90">
-            Бесплатная доставка от 3000 ₽
+            Бесплатная доставка по Москве в пределах МКАД от 3 000 ₽
           </span>
           <a
             href={`tel:${siteConfig.phone.replace(/\s/g, '')}`}
@@ -71,18 +71,19 @@ function Header() {
           isSticky && 'shadow-header'
         )}
       >
-        <div className="w-full max-w-[1280px] mx-auto px-6 flex items-center justify-between h-[72px]">
+        <div className="w-full max-w-[1280px] mx-auto px-3 sm:px-6 flex items-center justify-between h-[72px]">
           {/* Logo */}
           <Logo variant="header" />
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1" aria-label="Основная навигация">
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Основная навигация">
             <div
               className="relative"
               onMouseEnter={() => setIsMegaMenuOpen(true)}
               onMouseLeave={() => setIsMegaMenuOpen(false)}
             >
               <button
+                onClick={() => { setIsMegaMenuOpen(false); navigate('/catalog'); }}
                 className="inline-flex items-center gap-1 px-4 py-2 text-[0.9375rem] font-medium text-text-main rounded-lg hover:text-secondary hover:bg-bg-light transition-all duration-300 whitespace-nowrap cursor-pointer"
                 aria-expanded={isMegaMenuOpen}
                 aria-haspopup="true"
@@ -160,7 +161,7 @@ function Header() {
           </nav>
 
           {/* Right-side Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center sm:gap-2">
             <button
               className="w-10 h-10 flex items-center justify-center rounded-full text-text-main hover:bg-bg-light hover:text-secondary transition-all duration-300"
               onClick={() => setIsSearchOpen(true)}
@@ -176,7 +177,7 @@ function Header() {
             <button
               className="relative w-10 h-10 flex items-center justify-center rounded-full text-text-main hover:bg-bg-light hover:text-secondary transition-all duration-300"
               onClick={openCart}
-              aria-label={`Корзина: ${totalItems} товаров`}
+              aria-label={`Корзина, количество товаров — ${totalItems}`}
               type="button"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -193,7 +194,7 @@ function Header() {
 
             {/* Mobile Hamburger */}
             <button
-              className="md:hidden w-10 h-10 flex items-center justify-center text-text-main"
+              className="lg:hidden w-10 h-10 flex items-center justify-center text-text-main"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label={isMobileMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
               aria-expanded={isMobileMenuOpen}

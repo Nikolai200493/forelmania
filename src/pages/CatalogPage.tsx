@@ -73,7 +73,7 @@ export default function CatalogPage() {
   }, [activeCategory, activeSubcategory, searchQuery, sortBy]);
 
   return (
-    <main>
+    <>
       {/* Breadcrumbs */}
       <div className="py-4 text-sm text-text-light">
         <div className="w-full max-w-[1280px] mx-auto px-6">
@@ -218,6 +218,6 @@ export default function CatalogPage() {
           </div>
         </div>
       </div>
-    </main>
+    </>
   );
 }

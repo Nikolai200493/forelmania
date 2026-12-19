@@ -1,18 +1,13 @@
-import { useEffect } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { useCart } from "../context/CartContext";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 
 export default function OrderSuccessPage() {
   const [searchParams] = useSearchParams();
-  const orderId = searchParams.get("orderId") || "";
-  const { clearCart } = useCart();
-
-  useEffect(() => {
-    clearCart();
-  }, [clearCart]);
+  const orderId = searchParams.get("orderId");
+  if (!orderId) return <Navigate to="/catalog" replace />;
+  const demo = orderId.startsWith("DEMO-");
 
   return (
-    <main>
+    <>
       <div className="w-full max-w-[1280px] mx-auto px-6 py-20">
         <div className="max-w-lg mx-auto text-center">
           {/* Success Icon */}
@@ -34,19 +29,17 @@ export default function OrderSuccessPage() {
           </div>
 
           <h1 className="text-3xl font-heading font-bold text-primary mb-4">
-            Спасибо за заказ!
+            {demo ? "Тестовый заказ оформлен" : "Спасибо за заказ!"}
           </h1>
 
-          {orderId && (
-            <p className="text-lg text-text-main mb-2">
-              Номер вашего заказа:{" "}
-              <span className="font-bold text-secondary">{orderId}</span>
-            </p>
-          )}
+          <p className="text-lg text-text-main mb-2">
+            Номер заказа <span className="font-bold text-secondary break-words">{orderId}</span>
+          </p>
 
           <p className="text-text-light mb-8 leading-relaxed">
-            Мы уже начали обработку вашего заказа. В ближайшее время с вами
-            свяжется наш менеджер для подтверждения деталей доставки.
+            {demo
+              ? "Данные проверены локально. Магазин не получил заказ, доставка не оформлена."
+              : "Менеджер свяжется с вами для подтверждения деталей доставки."}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -65,6 +58,6 @@ export default function OrderSuccessPage() {
           </div>
         </div>
       </div>
-    </main>
+    </>
   );
 }

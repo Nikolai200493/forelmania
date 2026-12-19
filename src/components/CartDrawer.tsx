@@ -1,12 +1,10 @@
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import { useCart } from '../context/CartContext';
+import { formatPrice } from '../lib/price';
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, totalPrice } = useCart();
-
-  const formatPrice = (price: number) =>
-    price.toLocaleString('ru-RU') + ' ₽';
 
   return (
     <>
@@ -17,6 +15,7 @@ export default function CartDrawer() {
         />
       )}
       <div
+        inert={!isOpen}
         className={clsx(
           'fixed top-0 right-0 bottom-0 w-[420px] max-w-[90vw] bg-white z-[1600] flex flex-col shadow-[-4px_0_30px_rgba(0,0,0,0.15)] transition-transform duration-300 ease-in-out',
           isOpen ? 'translate-x-0' : 'translate-x-full'
@@ -44,12 +43,13 @@ export default function CartDrawer() {
               <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
             </svg>
             <p className="text-lg">Корзина пуста</p>
-            <button
+            <Link
+              to="/catalog"
               className="inline-flex items-center justify-center gap-2 px-7 py-3 font-heading text-[0.9375rem] font-semibold rounded-lg bg-accent text-white border-2 border-accent hover:bg-accent-hover hover:border-accent-hover transition-all duration-300 cursor-pointer"
               onClick={closeCart}
             >
               Перейти к покупкам
-            </button>
+            </Link>
           </div>
         ) : (
           <>
@@ -66,7 +66,7 @@ export default function CartDrawer() {
                   <div className="flex-1 min-w-0">
                     <Link
                       to={`/product/${item.product.slug}`}
-                      className="block text-sm font-semibold text-primary mb-0.5 leading-tight hover:text-secondary transition-colors"
+                      className="block pr-6 text-sm font-semibold text-primary mb-0.5 leading-tight hover:text-secondary transition-colors"
                       onClick={closeCart}
                     >
                       {item.product.name}
@@ -96,7 +96,7 @@ export default function CartDrawer() {
                     </div>
                   </div>
                   <button
-                    className="absolute top-3 right-0 w-6 h-6 flex items-center justify-center text-text-light opacity-0 group-hover/item:opacity-100 hover:text-accent transition-all"
+                    className="absolute top-3 right-0 w-6 h-6 flex items-center justify-center text-text-light md:opacity-0 focus:opacity-100 group-hover/item:opacity-100 hover:text-accent transition-all"
                     onClick={() => removeItem(item.product.id)}
                     aria-label="Удалить"
                   >
@@ -110,7 +110,7 @@ export default function CartDrawer() {
             </div>
             <div className="px-6 py-5 border-t border-border flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <span className="font-semibold">Итого:</span>
+                <span className="font-semibold">За товары</span>
                 <span className="font-heading text-xl font-extrabold text-primary">{formatPrice(totalPrice)}</span>
               </div>
               <Link

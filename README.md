@@ -1,5 +1,22 @@
 # Forelmania — Интернет-магазин свежих морепродуктов
 
+## Локальный запуск
+
+Откройте терминал в папке с `package.json`. Проверено на Node.js 22.13.0 и npm 11.0.0. Для этой версии Vite подойдёт Node.js 20.19+ из ветки 20 или 22.12 и выше.
+
+```bash
+npm ci
+npm run dev
+```
+
+Откройте [localhost:5173](http://localhost:5173). Если порт занят, Vite напечатает другой адрес в терминале. Оставьте терминал открытым. Для остановки нажмите Ctrl+C. При следующих запусках достаточно `npm run dev`, пока не изменились зависимости.
+
+**Тестовый режим.** Vite проверяет обе формы локально. Ключи и файл `.env` не нужны. Даже при наличии ключей тестовый обработчик не отправляет сообщения и не записывает данные в Google Таблицы.
+
+1. В [каталоге](http://localhost:5173/catalog) добавьте товар в корзину, поменяйте количество и обновите страницу. Количество и сумма должны сохраниться.
+2. Оформите заказ с вымышленными данными. Выберите дату начиная с завтрашнего дня по Москве. В подтверждении появится номер с префиксом `DEMO-`.
+3. Отправьте тестовое сообщение через [контакты](http://localhost:5173/contacts). На странице появится подтверждение проверки.
+
 ## Стек технологий
 
 | Категория | Технология |
@@ -22,6 +39,8 @@ forelmania/
 │   ├── order.ts                  # POST /api/order — оформление заказа
 │   ├── contact.ts                # POST /api/contact — форма обратной связи
 │   └── tsconfig.json             # Отдельный TS-конфиг для api (types: ["node"])
+├── server/                       # Проверка заказов, Telegram, Google Sheets и локальный API
+├── tests/                        # Тесты оформления и отказов интеграций
 ├── public/images/                # Статические изображения
 │   ├── logo.jpg                  # Логотип (круглый, рыба + корона)
 │   ├── categories/               # Фото категорий
@@ -36,6 +55,8 @@ forelmania/
 │   │   ├── Footer.tsx            # Подвал: контакты, ссылки, соцсети
 │   │   ├── Logo.tsx              # Логотип (header/footer варианты)
 │   │   ├── CartDrawer.tsx        # Боковая корзина (drawer)
+│   │   ├── FormFields.tsx        # Общие поля и сообщения форм
+│   │   ├── ProductBadge.tsx      # Метки товаров
 │   │   ├── ProductCard.tsx       # Карточка товара
 │   │   ├── ScrollToTop.tsx       # Скролл наверх при смене роута
 │   │   └── ui/
@@ -50,12 +71,16 @@ forelmania/
 │   │   ├── types.ts              # Все TypeScript-интерфейсы
 │   │   ├── config.ts             # Конфиг сайта (телефон, email, адрес, соцсети)
 │   │   ├── categories.ts         # 6 категорий с подкатегориями
-│   │   ├── products.ts           # 20+ товаров
+│   │   ├── products.ts           # Каталог и цены для интерфейса и API
 │   │   ├── articles.ts           # Статьи блога
 │   │   └── reviews.ts            # Отзывы клиентов
 │   ├── hooks/
+│   │   ├── useSubmission.ts      # Отправка форм и обработка ошибок
 │   │   └── use-mouse-position-ref.ts # Хук для отслеживания мыши (параллакс)
 │   ├── lib/
+│   │   ├── forms.ts              # Схемы Zod и интервалы доставки
+│   │   ├── cart.ts               # Проверка позиций и расчёт суммы
+│   │   ├── price.ts              # Форматирование рублей
 │   │   └── utils.ts              # cn() — clsx + tailwind-merge
 │   └── pages/
 │       ├── HomePage.tsx           # Главная: Hero, категории, хиты, отзывы
@@ -92,16 +117,17 @@ forelmania/
 ## API-эндпоинты (Vercel Serverless)
 
 ### POST `/api/order`
-Оформление заказа. Принимает `OrderPayload`, генерирует ID формата `FM-YYMMDD-XXXX`. Параллельно:
-- Отправляет сообщение в Telegram (с разбивкой по товарам + ссылка на таблицу)
-- Записывает строку в Google Sheets (динамически определяет имя первого листа)
+Принимает `customer`, массив `items` с полями `productId` и `quantity` и необязательную ожидаемую сумму `totalPrice`. Сервер берёт цену, вес и название из каталога, проверяет наличие и пересчитывает сумму за товары. При расхождении сумм покупатель должен обновить корзину. Доставка рассчитывается отдельно при подтверждении менеджером.
+
+В рабочем режиме заказ с номером `FM-YYMMDD-xxxxxxxxxxxx` отправляется параллельно в Telegram и Google Таблицы. Достаточно подтверждения одного канала. Если оба недоступны, API возвращает 503 и корзина сохраняется. Ошибка одного канала попадает в серверный журнал. Автоматической синхронизации пропущенных записей нет.
 
 ### POST `/api/contact`
-Форма обратной связи. Принимает `{ name, phone, email?, message }`. Отправляет в Telegram.
+
+Принимает `{ name, phone, email?, message }`. В рабочем режиме успешный ответ требует подтверждения Telegram.
 
 ## Переменные окружения
 
-Хранятся в `.env` локально и в **Vercel Dashboard > Settings > Environment Variables** на продакшене.
+Для рабочих обработчиков задайте переменные в Vercel → Settings → Environment Variables. Образец без секретов находится в `.env.example`. Ключи должны оставаться на сервере. Не добавляйте к ним префикс `VITE_`.
 
 | Переменная | Описание |
 |-----------|----------|
@@ -110,8 +136,11 @@ forelmania/
 | `GOOGLE_SHEETS_ID` | ID Google-таблицы для заказов |
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | JSON сервисного аккаунта Google (одной строкой) |
 
-**Google Sheets:** таблица расшарена на `forelmania-orders@forelmania.iam.gserviceaccount.com` (Редактор).
-Заголовки: ID заказа | Дата | Имя | Телефон | Email | Адрес | Товары | Сумма | Статус
+Предоставьте сервисному аккаунту права редактора таблицы. Заказы добавляются на первый лист. Существующие столбцы A–I сохраняют порядок. Убедитесь, что J–L свободны, и добавьте туда три последних заголовка.
+
+| A | B | C | D | E | F | G | H | I | J | K | L |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ID заказа | Дата | Имя | Телефон | Email | Адрес | Товары | Сумма | Статус | Дата доставки | Время доставки | Комментарий |
 
 ## Дизайн-система (Tailwind CSS v4)
 
@@ -137,8 +166,6 @@ Product { id, name, slug, categoryId, subcategoryId?, price, oldPrice?, weight, 
 Category { id, name, slug, image, description, subcategories?: Subcategory[] }
 Subcategory { id, name, slug }
 CartItem { product: Product, quantity: number }
-OrderPayload { customer: OrderFormData, items: OrderItem[], totalPrice: number }
-OrderFormData { name, phone, email?, address, deliveryDate, deliveryTime, comment? }
 SiteConfig { name, phone, email, address, workingHours, social }
 Article { id, title, slug, excerpt, content, image, date, author }
 Review { id, author, text, rating, date }
@@ -147,7 +174,10 @@ Review { id, author, text, rating, date }
 ## Контексты React
 
 ### CartContext
-`items`, `isOpen`, `openCart()`, `closeCart()`, `addItem(product)`, `removeItem(id)`, `updateQuantity(id, qty)`, `clearCart()`, `totalItems`, `totalPrice`
+
+В `localStorage` под ключом `forelmania.cart.v1` сохраняются только идентификаторы товаров и количество. При загрузке цены берутся из текущего каталога. Если хранилище браузера недоступно, корзина работает в памяти.
+
+`items`, `isOpen`, `openCart()`, `closeCart()`, `addItem(product)`, `removeItem(id)`, `updateQuantity(id, qty)`, `clearCart(ordered)`, `totalItems`, `totalPrice`
 
 ### ToastContext
 `toasts`, `addToast(type, message)`, `removeToast(id)` — авто-удаление через 5 секунд. Типы: `success`, `error`, `info`.
@@ -173,11 +203,10 @@ Review { id, author, text, rating, date }
 ## Команды
 
 ```bash
-npm run dev       # Запуск dev-сервера (http://localhost:5173)
-npm run build     # Сборка: tsc -b && vite build -> dist/
-npm run preview   # Превью production-сборки
-npx vercel --prod --yes  # Ручной деплой на Vercel
-git push          # Авто-деплой на Vercel через GitHub
+npm run dev       # Локальный сайт и тестовые формы
+npm test          # Тесты без обращения к внешним сервисам
+npm run build     # Проверка TypeScript для клиента и API, затем сборка в dist/
+npm run preview   # Предпросмотр статической сборки без API
 ```
 
 ## Конфигурация сайта (src/data/config.ts)

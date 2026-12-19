@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import clsx from 'clsx';
+import ProductBadge from './ProductBadge';
+import { formatPrice } from '../lib/price';
 import type { Product } from '../data/types';
 import { useCart } from '../context/CartContext';
 
@@ -7,23 +8,8 @@ interface ProductCardProps {
   product: Product;
 }
 
-const badgeLabels: Record<string, string> = {
-  new: 'Новинка',
-  sale: 'Скидка',
-  hit: 'Хит',
-};
-
-const badgeStyles: Record<string, string> = {
-  new: 'bg-success text-white',
-  sale: 'bg-accent text-white',
-  hit: 'bg-gold text-primary',
-};
-
 export default function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCart();
-
-  const formatPrice = (price: number) =>
-    price.toLocaleString('ru-RU') + ' ₽';
 
   return (
     <div className="group bg-white rounded-xl overflow-hidden shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300">
@@ -34,14 +20,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           loading="lazy"
         />
-        {product.badge && (
-          <span className={clsx(
-            'absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide',
-            badgeStyles[product.badge]
-          )}>
-            {badgeLabels[product.badge]}
-          </span>
-        )}
+        <ProductBadge badge={product.badge} className="absolute top-3 left-3" />
       </Link>
       <div className="p-4">
         <Link
@@ -51,8 +30,8 @@ export default function ProductCard({ product }: ProductCardProps) {
           {product.name}
         </Link>
         <p className="text-[0.8125rem] text-text-light mb-3">{product.weight}</p>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-baseline gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-baseline gap-2">
             <span className="font-heading text-lg font-bold text-primary">{formatPrice(product.price)}</span>
             {product.oldPrice && (
               <span className="text-sm text-text-light line-through">{formatPrice(product.oldPrice)}</span>

@@ -1,24 +1,10 @@
 import { useParams, Link } from 'react-router-dom';
-import clsx from 'clsx';
+import ProductBadge from '../components/ProductBadge';
+import { formatPrice } from '../lib/price';
 import { products } from '../data/products';
 import { categories } from '../data/categories';
 import { useCart } from '../context/CartContext';
 import ProductCard from '../components/ProductCard';
-
-const badgeLabels: Record<string, string> = {
-  new: 'Новинка',
-  sale: 'Скидка',
-  hit: 'Хит',
-};
-
-const badgeStyles: Record<string, string> = {
-  new: 'bg-success text-white',
-  sale: 'bg-accent text-white',
-  hit: 'bg-gold text-primary',
-};
-
-const formatPrice = (price: number) =>
-  price.toLocaleString('ru-RU') + ' ₽';
 
 export default function ProductPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -28,7 +14,7 @@ export default function ProductPage() {
 
   if (!product) {
     return (
-      <main className="w-full max-w-[1280px] mx-auto px-6">
+      <div className="w-full max-w-[1280px] mx-auto px-6">
         <div className="text-center py-20">
           <h1 className="mb-3">Товар не найден</h1>
           <p className="mb-6 text-text-light">К сожалению, запрашиваемый товар не существует.</p>
@@ -39,7 +25,7 @@ export default function ProductPage() {
             Вернуться в каталог
           </Link>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -50,7 +36,7 @@ export default function ProductPage() {
     .slice(0, 4);
 
   return (
-    <main>
+    <>
       {/* Breadcrumbs */}
       <nav className="py-4 text-sm text-text-light">
         <div className="w-full max-w-[1280px] mx-auto px-6">
@@ -99,14 +85,7 @@ export default function ProductPage() {
 
             {/* Right: Info */}
             <div className="pt-2">
-              {product.badge && (
-                <span className={clsx(
-                  'inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide mb-4',
-                  badgeStyles[product.badge]
-                )}>
-                  {badgeLabels[product.badge]}
-                </span>
-              )}
+              <ProductBadge badge={product.badge} className="inline-block mb-4" />
 
               <h1 className="text-3xl max-md:text-2xl mb-4">{product.name}</h1>
 
@@ -209,6 +188,6 @@ export default function ProductPage() {
           </div>
         </section>
       )}
-    </main>
+    </>
   );
 }
