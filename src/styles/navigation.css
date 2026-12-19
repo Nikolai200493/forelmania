@@ -50,19 +50,19 @@
   .category-trigger:has(:popover-open) button svg { transform: rotate(180deg); }
   .catalog-menu {
     position: fixed; inset: auto; position-anchor: --categories;
-    top: 76px; left: 36%; top: anchor(bottom, 76px); left: anchor(center, 36%); translate: -50% 6px;
+    top: 76px; left: 36%; top: anchor(bottom, 76px); left: anchor(center, 36%);
     grid-template-columns: 1fr 1fr; color: var(--color-primary); padding: 14px;
     width: 400px; font-size: 15px; font-weight: 500;
-    opacity: 0; transform: translateY(-8px); pointer-events: none;
+    opacity: 0; transform: translate(-50%, -2px); pointer-events: none;
     transition-property: opacity, transform, display, overlay;
     transition-duration: .18s, .22s, .22s, .22s;
     transition-behavior: allow-discrete;
   }
   .catalog-menu:popover-open {
-    display: grid; opacity: 1; transform: translateY(0); pointer-events: auto;
+    display: grid; opacity: 1; transform: translate(-50%, 6px); pointer-events: auto;
   }
   @starting-style {
-    .catalog-menu:popover-open { opacity: 0; transform: translateY(-8px); }
+    .catalog-menu:popover-open { opacity: 0; transform: translate(-50%, -2px); }
   }
   .search-box:is([data-starting-style],[data-ending-style]) { opacity: 0; transform: translateY(-8px); }
   .mobile-menu {
