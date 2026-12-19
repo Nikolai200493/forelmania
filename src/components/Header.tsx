@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowUpRight, ChevronDown, Menu, Search, ShoppingBag } from 'lucide-react';
@@ -17,15 +17,44 @@ const panels = {
 
 function CatalogMenu() {
   const menu = useRef<HTMLDivElement>(null);
-  const close = () => menu.current?.hidePopover?.();
+  const hoverTimer = useRef<number | undefined>(undefined);
+  const cancelHover = () => window.clearTimeout(hoverTimer.current);
+  useEffect(() => cancelHover, []);
+
+  function close() {
+    cancelHover();
+    menu.current?.hidePopover?.();
+  }
+
+  function enter(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse' || !menu.current?.showPopover) return;
+    cancelHover();
+    if (event.buttons || menu.current.matches(':popover-open')) return;
+    hoverTimer.current = window.setTimeout(() => menu.current?.showPopover?.(), 300);
+  }
+
+  function leave(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse' || !menu.current?.showPopover) return;
+    cancelHover();
+    if (!menu.current.matches(':popover-open')) return;
+    hoverTimer.current = window.setTimeout(() => {
+      // Keep the links accessible while the user tabs through the menu.
+      if (!menu.current?.matches(':focus-within')) close();
+    }, 200);
+  }
+
   return (
-    <div className="category-trigger flex items-center">
+    <div className="category-trigger flex items-center"
+      onPointerEnter={enter} onPointerLeave={leave} onPointerDown={cancelHover}
+      onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close();
+      }}>
       <NavLink to="/catalog" onClick={close}>Каталог</NavLink>
       <button type="button" popoverTarget="category-menu" aria-label="Категории товаров"
         className="flex h-11 w-7 items-center justify-center">
         <ChevronDown size={16} />
       </button>
-      <div ref={menu} id="category-menu" popover="auto" className="catalog-menu">
+      <div ref={menu} id="category-menu" popover="auto" onBeforeToggle={cancelHover} className="catalog-menu">
         {categories.map(category => (
           <Link key={category.id} className="flex items-center gap-3 rounded-xl p-2 hover:bg-bg-light"
             to={'/catalog/' + category.slug} onClick={close}>
