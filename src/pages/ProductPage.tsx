@@ -1,193 +1,71 @@
-import { useParams, Link } from 'react-router-dom';
-import ProductBadge from '../components/ProductBadge';
-import { formatPrice } from '../lib/price';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import { products } from '../data/products';
 import { categories } from '../data/categories';
-import { useCart } from '../context/CartContext';
-import ProductCard from '../components/ProductCard';
+import ProductCard, { Price } from '../components/ProductCard';
+import ProductBadge from '../components/ProductBadge';
+import Purchase from '../components/Purchase';
 
 export default function ProductPage() {
-  const { slug } = useParams<{ slug: string }>();
-  const { addItem } = useCart();
-
-  const product = products.find((p) => p.slug === slug);
-
+  const { slug } = useParams();
+  const product = products.find(item => item.slug === slug);
   if (!product) {
     return (
-      <div className="w-full max-w-[1280px] mx-auto px-6">
-        <div className="text-center py-20">
-          <h1 className="mb-3">Товар не найден</h1>
-          <p className="mb-6 text-text-light">К сожалению, запрашиваемый товар не существует.</p>
-          <Link
-            to="/catalog"
-            className="inline-flex items-center justify-center gap-2 px-7 py-3 font-heading text-[0.9375rem] font-semibold rounded-lg bg-accent text-white border-2 border-accent hover:bg-accent-hover hover:border-accent-hover transition-all duration-300"
-          >
-            Вернуться в каталог
-          </Link>
-        </div>
+      <div className="wrap py-20 text-center">
+        <h1 className="mb-5 font-display text-3xl">Товар не найден</h1>
+        <Link to="/catalog" className="text-link">Вернуться в каталог <ArrowUpRight size={17} /></Link>
       </div>
     );
   }
 
-  const category = categories.find((c) => c.id === product.categoryId);
-
-  const relatedProducts = products
-    .filter((p) => p.categoryId === product.categoryId && p.id !== product.id)
-    .slice(0, 4);
-
+  const category = categories.find(item => item.id === product.categoryId);
+  const related = products.filter(item => item.categoryId === product.categoryId && item !== product).slice(0, 4);
+  const nutrition = product.nutritionPer100g;
   return (
-    <>
-      {/* Breadcrumbs */}
-      <nav className="py-4 text-sm text-text-light">
-        <div className="w-full max-w-[1280px] mx-auto px-6">
-          <ul className="flex items-center flex-wrap">
-            <li>
-              <Link to="/" className="text-text-light hover:text-secondary transition-colors">
-                Главная
-              </Link>
-            </li>
-            <li className="breadcrumb-separator">
-              <Link to="/catalog" className="text-text-light hover:text-secondary transition-colors">
-                Каталог
-              </Link>
-            </li>
-            {category && (
-              <li className="breadcrumb-separator">
-                <Link
-                  to={`/catalog/${category.slug}`}
-                  className="text-text-light hover:text-secondary transition-colors"
-                >
-                  {category.name}
-                </Link>
-              </li>
-            )}
-            <li className="breadcrumb-separator">
-              <span className="text-text-main">{product.name}</span>
-            </li>
-          </ul>
-        </div>
+    <div className="wrap mb-20">
+      <nav className="crumbs" aria-label="Навигация по каталогу">
+        <Link to="/">Главная</Link><ChevronRight />
+        <Link to="/catalog">Каталог</Link><ChevronRight />
+        {category && <><Link to={'/catalog/' + category.slug}>{category.name}</Link><ChevronRight /></>}
+        <span>{product.name}</span>
       </nav>
-
-      {/* Product Layout */}
-      <section className="py-10">
-        <div className="w-full max-w-[1280px] mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 max-md:gap-6 items-start">
-            {/* Left: Gallery */}
-            <div>
-              <div className="rounded-xl overflow-hidden bg-bg-light">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="w-full aspect-square object-cover"
-                />
-              </div>
-            </div>
-
-            {/* Right: Info */}
-            <div className="pt-2">
-              <ProductBadge badge={product.badge} className="inline-block mb-4" />
-
-              <h1 className="text-3xl max-md:text-2xl mb-4">{product.name}</h1>
-
-              <div className="flex items-baseline gap-3 mb-3">
-                <span className="font-heading text-[1.75rem] font-extrabold text-primary">
-                  {formatPrice(product.price)}
-                </span>
-                {product.oldPrice && (
-                  <span className="text-lg text-text-light line-through">
-                    {formatPrice(product.oldPrice)}
-                  </span>
-                )}
-              </div>
-
-              <div className="text-[0.9375rem] text-text-light mb-4">
-                Вес: {product.weight}
-              </div>
-
-              <p className="text-[0.9375rem] leading-relaxed mb-6">
-                {product.shortDescription}
-              </p>
-
-              <button
-                className="inline-flex items-center justify-center gap-2 px-9 py-4 font-heading text-base font-semibold rounded-lg bg-accent text-white border-2 border-accent hover:bg-accent-hover hover:border-accent-hover transition-all duration-300 cursor-pointer mb-4 disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={() => addItem(product)}
-                disabled={!product.inStock}
-              >
-                В корзину
-              </button>
-
-              <div className="mt-2">
-                {product.inStock ? (
-                  <span className="text-sm font-semibold text-success inline-flex items-center gap-1.5 availability-dot availability-dot-green">
-                    В наличии
-                  </span>
-                ) : (
-                  <span className="text-sm font-semibold text-accent inline-flex items-center gap-1.5 availability-dot availability-dot-red">
-                    Нет в наличии
-                  </span>
-                )}
-              </div>
-            </div>
+      <section className="detail">
+        <div className="product-image">
+          <img src={product.image} width={512} height={512} alt={product.name} />
+          <ProductBadge badge={product.badge} />
+        </div>
+        <div className="detail-info">
+          <div className="flex items-center gap-3 text-sm">
+            {product.weight}
+            <span aria-hidden="true">·</span>
+            <span className={product.inStock ? 'text-success' : 'text-accent'}>
+              {product.inStock ? 'В наличии' : 'Нет в наличии'}
+            </span>
           </div>
+          <h1>{product.name}</h1>
+          <p className="leading-relaxed text-text-light">{product.description}</p>
+          <Price product={product} />
+          <Purchase product={product} />
+          <Link className="text-link mt-3" to="/delivery">Доставка и оплата <ArrowUpRight size={17} /></Link>
+          {nutrition && (
+            <div className="mt-6 border-t border-border pt-5">
+              <h2 className="text-base font-medium">Пищевая ценность на 100 г</h2>
+              <dl className="nutrition">
+                <div><dt>Ккал</dt><dd>{nutrition.calories}</dd></div>
+                <div><dt>Белки</dt><dd>{nutrition.protein} г</dd></div>
+                <div><dt>Жиры</dt><dd>{nutrition.fat} г</dd></div>
+                <div><dt>Углеводы</dt><dd>{nutrition.carbs} г</dd></div>
+              </dl>
+            </div>
+          )}
         </div>
       </section>
-
-      {/* Product Description */}
-      <section className="py-10 border-t border-border">
-        <div className="w-full max-w-[1280px] mx-auto px-6">
-          <h2 className="text-center text-3xl max-md:text-2xl mb-10 pb-4 section-title-underline">Описание</h2>
-          <p className="max-w-[700px] text-base leading-loose">{product.description}</p>
-        </div>
-      </section>
-
-      {/* Nutrition Info */}
-      {product.nutritionPer100g && (
-        <section className="py-10 border-t border-border">
-          <div className="w-full max-w-[1280px] mx-auto px-6">
-            <h2 className="text-center text-3xl max-md:text-2xl mb-10 pb-4 section-title-underline">Пищевая ценность на 100 г</h2>
-            <table className="nutrition-table">
-              <thead>
-                <tr>
-                  <th>Показатель</th>
-                  <th>Значение</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Калорийность</td>
-                  <td>{product.nutritionPer100g.calories} ккал</td>
-                </tr>
-                <tr>
-                  <td>Белки</td>
-                  <td>{product.nutritionPer100g.protein} г</td>
-                </tr>
-                <tr>
-                  <td>Жиры</td>
-                  <td>{product.nutritionPer100g.fat} г</td>
-                </tr>
-                <tr>
-                  <td>Углеводы</td>
-                  <td>{product.nutritionPer100g.carbs} г</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+      {related.length > 0 && (
+        <section className="home-section">
+          <div className="section-head"><h2>Похожие товары</h2></div>
+          <div className="product-grid">{related.map(item => <ProductCard key={item.id} product={item} />)}</div>
         </section>
       )}
-
-      {/* Related Products */}
-      {relatedProducts.length > 0 && (
-        <section className="py-16 bg-bg-light">
-          <div className="w-full max-w-[1280px] mx-auto px-6">
-            <h2 className="text-center text-3xl max-md:text-2xl mb-10 pb-4 section-title-underline">Похожие товары</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {relatedProducts.map((relProduct) => (
-                <ProductCard key={relProduct.id} product={relProduct} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-    </>
+    </div>
   );
 }

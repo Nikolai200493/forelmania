@@ -46,9 +46,9 @@ export default function ArticlePage() {
             <span>{formatDate(article.date)}</span>
             <span>{article.author}</span>
           </div>
-          <h1 className="mb-6">{article.title}</h1>
+          <h1 className="text-3xl sm:text-5xl mb-6">{article.title}</h1>
           <div className="mb-8 rounded-xl overflow-hidden">
-            <img src={article.image} alt={article.title} className="w-full" />
+            <img src={article.image} alt={article.title} className="w-full max-h-[420px] object-cover" />
           </div>
           <div
             className="article-prose max-w-[700px]"

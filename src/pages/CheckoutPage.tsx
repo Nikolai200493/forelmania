@@ -28,23 +28,23 @@ export default function CheckoutPage() {
   if (!items.length) return <Navigate to="/catalog" replace />;
 
   return (
-    <div className="w-full max-w-[1280px] mx-auto px-6 pb-20">
+    <div className="wrap pb-20">
       <nav className="py-4 text-sm text-text-light">
         <Link to="/" className="hover:text-secondary">Главная</Link>
         <span className="breadcrumb-separator text-text-main">Оформление заказа</span>
       </nav>
-      <h1 className="text-3xl mb-8">Оформление заказа</h1>
+      <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-tight mb-8">Оформление заказа</h1>
 
       <form onSubmit={handleSubmit} onInput={handleInput} noValidate
         className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8">
         <fieldset disabled={isSubmitting} className="space-y-6 min-w-0">
-          <section className="bg-white rounded-xl p-6 shadow-card">
+          <section className="bg-white rounded-2xl p-5 sm:p-7 shadow-card">
             <h2 className="text-lg mb-4">Контактные данные</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <CustomerFields errors={errors} />
             </div>
           </section>
-          <section className="bg-white rounded-xl p-6 shadow-card space-y-4">
+          <section className="bg-white rounded-2xl p-5 sm:p-7 shadow-card space-y-4">
             <h2 className="text-lg">Доставка</h2>
             <Field name="address" label="Адрес доставки" placeholder="Город, улица, дом, квартира"
               autoComplete="street-address" required error={errors.address} />
@@ -59,7 +59,7 @@ export default function CheckoutPage() {
           </section>
         </fieldset>
 
-        <aside className="lg:sticky lg:top-[96px] lg:self-start min-w-0 bg-white rounded-xl p-6 shadow-card space-y-4">
+        <aside className="lg:sticky lg:top-[96px] lg:self-start min-w-0 bg-white rounded-2xl p-5 sm:p-7 shadow-card space-y-4">
           <h2 className="text-lg">Ваш заказ</h2>
           <div className="space-y-3 max-h-[320px] overflow-y-auto">
             {items.map(({ product, quantity }) => (
@@ -86,7 +86,7 @@ export default function CheckoutPage() {
           </div>
           <FormNotice error={submitError} />
           <button type="submit" disabled={isSubmitting}
-            className="w-full px-4 py-3.5 font-heading font-semibold rounded-lg bg-accent text-white hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            className="w-full px-4 py-3.5 font-semibold rounded-full bg-accent text-white hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
             {isSubmitting ? 'Отправка…' : 'Подтвердить заказ'}
           </button>
         </aside>

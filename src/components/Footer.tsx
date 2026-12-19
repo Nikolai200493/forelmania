@@ -89,8 +89,9 @@ export default function Footer() {
           </div>
         </div>
       </div>
-      <div className="mt-10 pt-5 border-t border-white/15 text-center text-[0.8125rem] text-white/50 pb-5">
+      <div className="mt-10 pt-5 border-t border-white/15 text-center text-[0.8125rem] text-white/75 pb-5">
         <div className="w-full max-w-[1280px] mx-auto px-6">
+          <p className="mb-1">Изображения созданы с помощью ИИ. Внешний вид продуктов может отличаться.</p>
           <p>&copy; {new Date().getFullYear()} Forelmania. Все права защищены.</p>
         </div>
       </div>

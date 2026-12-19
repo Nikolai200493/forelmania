@@ -29,7 +29,7 @@ export const articles: Article[] = [
       <h3>7. Хвост</h3>
       <p>У свежей рыбы хвост влажный и не загнутый вверх.</p>
     `,
-    image: '/images/articles/fresh-fish.svg',
+    image: '/images/categories/fish.webp',
     date: '2024-12-15',
     author: 'Forelmania',
   },
@@ -48,7 +48,7 @@ export const articles: Article[] = [
       <h3>Гриль</h3>
       <p>Нанижите на шпажки, смажьте маслом. Жарьте 2-3 минуты с каждой стороны на среднем огне.</p>
     `,
-    image: '/images/articles/shrimp-guide.svg',
+    image: '/images/categories/shrimp.webp',
     date: '2024-12-10',
     author: 'Forelmania',
   },
@@ -67,7 +67,7 @@ export const articles: Article[] = [
       <h3>Витамины и минералы</h3>
       <p>Витамин D, B12, йод, цинк, селен — всё это содержится в рыбе и морепродуктах.</p>
     `,
-    image: '/images/articles/seafood-benefits.svg',
+    image: '/images/categories/sets.webp',
     date: '2024-12-05',
     author: 'Forelmania',
   },

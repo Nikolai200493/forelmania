@@ -4,17 +4,16 @@ import { CartProvider } from './context/CartContext';
 import { ToastProvider } from './context/ToastContext';
 import Header from './components/Header';
 import Footer from './components/Footer';
-import CartDrawer from './components/CartDrawer';
 import ToastContainer from './components/ui/Toast';
 import HomePage from './pages/HomePage';
-import CatalogPage from './pages/CatalogPage';
-import ProductPage from './pages/ProductPage';
-import DeliveryPage from './pages/DeliveryPage';
-import ArticlesPage from './pages/ArticlesPage';
-import ArticlePage from './pages/ArticlePage';
-import OrderSuccessPage from './pages/OrderSuccessPage';
 import ScrollToTop from './components/ScrollToTop';
 
+const DeliveryPage = lazy(() => import('./pages/DeliveryPage'));
+const ArticlesPage = lazy(() => import('./pages/ArticlesPage'));
+const ArticlePage = lazy(() => import('./pages/ArticlePage'));
+const OrderSuccessPage = lazy(() => import('./pages/OrderSuccessPage'));
+const ProductPage = lazy(() => import('./pages/ProductPage'));
+const CatalogPage = lazy(() => import('./pages/CatalogPage'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const ContactsPage = lazy(() => import('./pages/ContactsPage'));
 
@@ -50,7 +49,6 @@ export default function App() {
             </Suspense>
           </main>
           <Footer />
-          <CartDrawer />
         </CartProvider>
       </ToastProvider>
     </BrowserRouter>

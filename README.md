@@ -24,7 +24,8 @@ npm run dev
 | Frontend | React 19 + TypeScript 5.9 |
 | Сборка | Vite 7.3 |
 | Стили | Tailwind CSS v4 (CSS-first, `@tailwindcss/vite` плагин) |
-| Анимации | `motion/react` (пакет `motion`) + `framer-motion` |
+| Компоненты | Base UI, Lucide и локальная кнопка на CVA |
+| Анимации | Motion для React и CSS с поддержкой уменьшенного движения |
 | Роутинг | React Router DOM v7 |
 | Backend | Vercel Serverless Functions (`api/`) |
 | БД заказов | Google Sheets (googleapis) |
@@ -45,7 +46,7 @@ forelmania/
 │   ├── logo.jpg                  # Логотип (круглый, рыба + корона)
 │   ├── categories/               # Фото категорий
 │   ├── products/                 # Фото товаров
-│   └── articles/                 # Фото для статей
+│   └── store/                    # Обложки для компьютера и телефона
 ├── src/
 │   ├── App.tsx                   # Роуты + провайдеры (Toast > Cart)
 │   ├── main.tsx                  # Точка входа
@@ -54,14 +55,15 @@ forelmania/
 │   │   ├── Header.tsx            # Шапка: навигация, мега-меню, поиск, корзина
 │   │   ├── Footer.tsx            # Подвал: контакты, ссылки, соцсети
 │   │   ├── Logo.tsx              # Логотип (header/footer варианты)
-│   │   ├── CartDrawer.tsx        # Боковая корзина (drawer)
+│   │   ├── CartDrawer.tsx        # Адаптивная корзина
+│   │   ├── Purchase.tsx          # Кнопка покупки и счётчик
+│   │   ├── SearchDialog.tsx      # Поиск с подсказками
+│   │   ├── MobileMenu.tsx        # Меню для узких экранов
 │   │   ├── FormFields.tsx        # Общие поля и сообщения форм
 │   │   ├── ProductBadge.tsx      # Метки товаров
 │   │   ├── ProductCard.tsx       # Карточка товара
 │   │   ├── ScrollToTop.tsx       # Скролл наверх при смене роута
 │   │   └── ui/
-│   │       ├── hero-marquee.tsx  # Hero-секция: параллакс (desktop) / сетка (mobile)
-│   │       ├── parallax-floating.tsx # Параллакс-эффект по движению мыши
 │   │       ├── Toast.tsx         # Toast-уведомления (success/error/info)
 │   │       └── button.tsx        # Кнопка (shadcn-стиль, CVA)
 │   ├── context/
@@ -75,9 +77,9 @@ forelmania/
 │   │   ├── articles.ts           # Статьи блога
 │   │   └── reviews.ts            # Отзывы клиентов
 │   ├── hooks/
-│   │   ├── useSubmission.ts      # Отправка форм и обработка ошибок
-│   │   └── use-mouse-position-ref.ts # Хук для отслеживания мыши (параллакс)
+│   │   └── useSubmission.ts      # Отправка форм и обработка ошибок
 │   ├── lib/
+│   │   ├── catalog.ts            # Поиск и сортировка
 │   │   ├── forms.ts              # Схемы Zod и интервалы доставки
 │   │   ├── cart.ts               # Проверка позиций и расчёт суммы
 │   │   ├── price.ts              # Форматирование рублей
@@ -144,20 +146,9 @@ forelmania/
 
 ## Дизайн-система (Tailwind CSS v4)
 
-Тема задаётся в `src/index.css` через блок `@theme`.
+Цвета и типографика заданы в блоке `@theme` в `src/index.css`. Стили отдельных экранов находятся в `src/styles/`. Основной цвет — тёмно-зелёный #103F36, акцент — #C94428, фон — #FAF9F5. Локальные шрифты Lora и Onest включают кириллицу.
 
-**Цвета:**
-- `primary` — `#0B3D5C` (тёмно-синий)
-- `secondary` — `#1A7A7A` (бирюзовый)
-- `accent` — `#E85D3A` (коралловый) — CTA-кнопки
-- `bg-light` — `#F5F7FA`
-- `success` — `#48BB78`
-
-**Шрифты:**
-- `font-heading` — Montserrat
-- `font-body` — Open Sans
-
-**Path alias:** `@/` -> `src/` (в tsconfig.json и vite.config.ts)
+В прототипе используются сгенерированные изображения. [Описание файлов и промпты](docs/storefront-images.md) пригодятся при замене на фотографии магазина.
 
 ## Ключевые типы данных (src/data/types.ts)
 
@@ -177,17 +168,17 @@ Review { id, author, text, rating, date }
 
 В `localStorage` под ключом `forelmania.cart.v1` сохраняются только идентификаторы товаров и количество. При загрузке цены берутся из текущего каталога. Если хранилище браузера недоступно, корзина работает в памяти.
 
-`items`, `isOpen`, `openCart()`, `closeCart()`, `addItem(product)`, `removeItem(id)`, `updateQuantity(id, qty)`, `clearCart(ordered)`, `totalItems`, `totalPrice`
+`items`, `addItem(product)`, `removeItem(id)`, `updateQuantity(id, qty)`, `clearCart(ordered)`, `totalItems`, `totalPrice`
 
 ### ToastContext
 `toasts`, `addToast(type, message)`, `removeToast(id)` — авто-удаление через 5 секунд. Типы: `success`, `error`, `info`.
 
-## Компоненты-особенности
+## Как работает витрина
 
-- **Hero (hero-marquee.tsx):** Desktop — 10 плавающих параллакс-картинок (Unsplash, морепродукты) с `useMousePositionRef`. Mobile — сетка 2x3 из 6 картинок + полупрозрачный белый оверлей.
-- **Logo (Logo.tsx):** Использует `/images/logo.jpg`. Два варианта: `header` (тёмный) и `footer` (белый текст). При наведении — scale-эффект.
-- **CartDrawer:** Slide-in справа, оверлей, ссылка на `/checkout`.
-- **Header:** Sticky, мега-меню при наведении на "Ассортимент", поиск-оверлей, мобильное меню slide-in.
+- На главной браузер выбирает широкую или вертикальную обложку в зависимости от ширины экрана.
+- Поиск, корзина и мобильное меню загружаются при открытии. Результаты поиска и порядок сортировки можно сохранить ссылкой.
+- После добавления товара появляется счётчик. Корзина открывается по нажатию в шапке. На телефоне она выезжает снизу, на компьютере — справа.
+- Форма заказа и сервер сверяют цену выбранных позиций. Минимум для доставки из раздела вопросов и ответов не блокирует оформление. Самовывоз в этой версии формы не выбирается.
 
 ## Категории товаров
 

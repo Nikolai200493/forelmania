@@ -14,9 +14,6 @@ function loadCart(): CartItem[] {
 
 interface CartContextType {
   items: CartItem[];
-  isOpen: boolean;
-  openCart: () => void;
-  closeCart: () => void;
   addItem: (product: Product) => void;
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
@@ -29,7 +26,6 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(loadCart);
-  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -39,9 +35,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       // Private browsing or a full storage quota must not break checkout.
     }
   }, [items]);
-
-  const openCart = useCallback(() => setIsOpen(true), []);
-  const closeCart = useCallback(() => setIsOpen(false), []);
 
   const addItem = useCallback((product: Product) => {
     if (!product.inStock) return;
@@ -56,7 +49,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       return [...prev, { product, quantity: 1 }];
     });
-    setIsOpen(true);
   }, []);
 
   const removeItem = useCallback((productId: string) => {
@@ -87,9 +79,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     <CartContext.Provider
       value={{
         items,
-        isOpen,
-        openCart,
-        closeCart,
         addItem,
         removeItem,
         updateQuantity,
